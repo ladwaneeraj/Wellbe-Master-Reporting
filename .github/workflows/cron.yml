@@ -1,0 +1,37 @@
+name: Aggregate Consultation & Camp Metrics
+
+on:
+  schedule:
+    - cron: "30 0 * * *" # 6:00 AM IST
+  workflow_dispatch:
+
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run aggregation job
+        env:
+          MASTER_URI: ${{ secrets.MASTER_URI }}
+          CCARE_URI: ${{ secrets.CCARE_URI }}
+          WELLBE_ESIS_URI: ${{ secrets.WELLBE_ESIS_URI }}
+          BLOSSOM_ERP_URI: ${{ secrets.BLOSSOM_ERP_URI }}
+          MMU_URI: ${{ secrets.MMU_URI }}
+          ELBIT_URI: ${{ secrets.ELBIT_URI }}
+          PHC_URI: ${{ secrets.PHC_URI }}
+          WELLBE_ERP_URI: ${{ secrets.WELLBE_ERP_URI }}
+        run: |
+          python aggregate_consultations.py
